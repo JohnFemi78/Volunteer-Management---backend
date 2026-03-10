@@ -1,0 +1,27 @@
+{
+  "name": "cvapi",
+  "version": "1.0.0",
+  "description": "about community volunteer ",
+  "license": "ISC",
+  "author": "jf",
+  "type": "commonjs",
+  "main": "server.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "start": "node server.js",
+    "dev": "nodemon server.js"
+  },
+  "dependencies": {
+    "@prisma/client": "^6.19.0",
+    "argon2": "^0.44.0",
+    "config": "^4.1.1",
+    "cors": "^2.8.5",
+    "express": "^5.2.1",
+    "helper": "^0.0.13",
+    "joi": "^18.0.2",
+    "joi-password-complexity": "^5.2.0",
+    "jsonwebtoken": "^9.0.2",
+    "nodemon": "^3.1.11",
+    "prisma": "^6.19.0"
+  }
+}

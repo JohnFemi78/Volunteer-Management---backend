@@ -1,0 +1,148 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+  
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Gender {
+male
+female
+}
+
+enum Status {
+  ongoing
+  completed
+  paused
+}
+
+enum UserRole {
+  ADMIN
+  MANAGER
+  STAFF 
+  VIEWER
+}
+
+enum AssignmentStatus {
+  ACTIVE
+  COMPLETED
+  SUSPENDED
+}
+
+enum VolunteerRole {
+  FIELD_WORKER
+  COMMUNITY_MOBILIZER
+  DATA_COLLECTOR
+  FACILITATOR
+}
+
+enum AttendanceStatus {
+  PRESENT
+  ABSENT
+  EXCUSED
+}
+
+model User {
+  id Int @id @default(autoincrement())
+  firstName String
+  lastName String
+  email String @unique
+  password String
+  role UserRole @default(STAFF)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relations
+  project Project[]
+  volunteers Volunteer[]
+  attendance Attendance[]
+  assignments VolunteerProject[]
+}
+
+model Volunteer{
+  firstName     String
+  lastName      String
+  id            Int       @id @default(autoincrement())
+  phone         String    @unique
+  gender        Gender 
+  image         String?
+  state         String
+  lga           String
+  skills        String[]
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+  // Relations
+  projects      VolunteerProject[]
+  attendance    Attendance[]
+
+  createdBy     Int
+  user          User @relation(fields:[createdBy], references: [id])
+  
+  @@map("volunteers")
+}
+
+
+model Project {
+  id             Int        @id @default(autoincrement())
+  projectName    String
+  description    String
+  startDate      DateTime   @default(now())
+  endDate        DateTime
+  status         Status     @default(ongoing)
+  createdAt      DateTime   @default(now())
+  updatedAt      DateTime   @updatedAt
+  // Relations
+  volunteer      VolunteerProject[]
+  attendance     Attendance[]
+  createdBy      Int
+  user           User @relation(fields: [createdBy], references: [id])
+  @@map("projects")
+}
+
+model VolunteerProject{
+id               Int         @id @default(autoincrement())
+volunteerId      Int
+projectId        Int
+assignedDate     DateTime 
+role             VolunteerRole
+status       AssignmentStatus @default(ACTIVE)
+// Relations
+volunteer         Volunteer @relation(fields:[volunteerId], references: [id])
+project           Project @relation(fields:[projectId], references: [id])
+assignedBy        Int
+
+user              User @relation(fields:[assignedBy], references:[id])
+
+createdAt          DateTime @default(now())
+updatedAt          DateTime @updatedAt
+
+@@unique([volunteerId, projectId])   // << prevent duplicates
+@@map("volunteerProjects")
+ }
+ 
+ model Attendance{
+  id               Int @id @default(autoincrement())
+  volunteerId      Int 
+  projectId        Int 
+  date             DateTime 
+  status           AttendanceStatus
+  // Relations
+  volunteer        Volunteer @relation(fields:[volunteerId], references: [id])
+  project          Project @relation(fields:[projectId], references: [id])
+  user             User @relation(fields:[recordedBy], references: [id])
+  
+  recordedBy       Int
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+  @@unique([volunteerId, projectId, date])
+  @@map("attendance")
+ }
